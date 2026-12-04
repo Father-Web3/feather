@@ -15,12 +15,18 @@
       "versions": [
         {
           "version": "2.9.0",
+          "buildVersion": "1",
           "date": "2026-07-05T02:11:53Z",
-          "size": 12598584,
-          "downloadURL": "https://github.com/claration/Feather/releases/download/v2.9.0/Feather.ipa"
+          "size": 14241853,
+          "downloadURL": "https://github.com/claration/Feather/releases/download/v2.9.0/Feather.ipa",
+          "sha256": "833c57d3c4bf4b4a9fe408be72e1c720cbb949f736a00286750f50e7915730ea",
+          "minOSVersion": "16.0"
         }
       ],
-      "appPermissions": {},
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      },
       "screenshotURLs": [
         "https://github.com/khcrysalis/Feather/blob/v1.x/Images/Library.png?raw=true",
         "https://github.com/khcrysalis/Feather/blob/v1.x/Images/Repos.png?raw=true",
@@ -29,7 +35,7 @@
       ],
       "version": "2.9.0",
       "versionDate": "2026-07-05T02:11:53Z",
-      "size": 12598584,
+      "size": 14241853,
       "downloadURL": "https://github.com/claration/Feather/releases/download/v2.9.0/Feather.ipa"
     }
   ],

@@ -18,6 +18,8 @@ jobs:
         run: brew install jq
 
       - name: Update app-repo.json
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ github.event.release.tag_name }}"
           DATE="${{ github.event.release.published_at }}"
@@ -25,17 +27,37 @@ jobs:
 
           DOWNLOAD_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}/Feather.ipa"
 
+          # Read size, hash and build number from the released IPA, since sideloading
+          # apps compare them with the source when they download it.
+          gh release download "$TAG" --repo "${{ github.repository }}" --pattern Feather.ipa --dir "$RUNNER_TEMP"
+          IPA="$RUNNER_TEMP/Feather.ipa"
+          SIZE=$(stat -f%z "$IPA")
+          SHA256=$(shasum -a 256 "$IPA" | cut -d ' ' -f 1)
+          unzip -q "$IPA" -d "$RUNNER_TEMP/ipa"
+          INFO_PLIST=$(echo "$RUNNER_TEMP"/ipa/Payload/*.app/Info.plist)
+          BUILD=$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" "$INFO_PLIST")
+          MIN_OS=$(/usr/libexec/PlistBuddy -c "Print MinimumOSVersion" "$INFO_PLIST")
+
           jq \
             --arg version "$VERSION" \
+            --arg build "$BUILD" \
             --arg date "$DATE" \
             --arg url "$DOWNLOAD_URL" \
+            --argjson size "$SIZE" \
+            --arg sha256 "$SHA256" \
+            --arg minos "$MIN_OS" \
             '
             .apps[0].version = $version |
             .apps[0].versionDate = $date |
             .apps[0].downloadURL = $url |
+            .apps[0].size = $size |
             .apps[0].versions[0].version = $version |
+            .apps[0].versions[0].buildVersion = $build |
             .apps[0].versions[0].date = $date |
-            .apps[0].versions[0].downloadURL = $url
+            .apps[0].versions[0].downloadURL = $url |
+            .apps[0].versions[0].size = $size |
+            .apps[0].versions[0].sha256 = $sha256 |
+            .apps[0].versions[0].minOSVersion = $minos
             ' app-repo.json > tmp.json
 
           mv tmp.json app-repo.json
